@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Support\Facades\Auth;
 class ServiceRequestRequest extends FormRequest
 {
     /**
@@ -23,8 +23,10 @@ class ServiceRequestRequest extends FormRequest
     {
         return [
             'service_id' => ['required', 'integer', 'exists:services,id'],
-            'name'       => ['required', 'string', 'max:255'],
-            'email'      => ['required', 'email:rfc,dns'],
+            // Si el usuario está logueado, estos campos no se validan obligatorios (porque los tomas de la sesión)
+            // Si es invitado, ¡SÍ son obligatorios! name y email deben ser requeridos para invitados, pero no para usuarios autenticados
+            'name' => Auth::check() ? 'nullable|string|max:255' : 'required|string|max:255',
+            'email' => Auth::check() ? 'nullable|email|max:255' : 'required|email|max:255',
             'phone'      => ['nullable', 'regex:/^[0-9+\-\s]{7,20}$/'],
             'message'    => ['required', 'string', 'max:2000'],
             // Cambio aquí: Sintaxis de array e inyección de regla 'Rule' opcional si se quiere escalar

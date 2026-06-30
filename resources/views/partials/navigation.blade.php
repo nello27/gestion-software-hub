@@ -21,7 +21,9 @@
         <!-- Links -->
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-
+                
+                <!-- Área Admin utilizamos auth() para verificar si el usuario es admin -->
+                @if(auth()->user() && auth()->user()->isAdmin())
                 <!-- Dropdown -->
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle text-white" 
@@ -43,6 +45,25 @@
                         <li><a class="dropdown-item" href="#">Otra Opción "En desarrollo"</a></li>
                     </ul>
                 </li>
+                @endif
+
+                                <!-- Área Admin utilizamos auth() para verificar si el usuario es admin -->
+                @if(auth()->user() && auth()->user()->isCustomer())
+                <!-- Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" 
+                       href="#" 
+                       id="navbarDropdown" 
+                       role="button" 
+                       data-bs-toggle="dropdown">
+                        Area Usuario
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><a class="dropdown-item" href="{{ route("services_request.index") }}">Mis Cotizaciones</a></li>
+                    </ul>
+                </li>
+                @endif
 
 
 
@@ -52,12 +73,13 @@
                     </a>
                 </li>
 
+                @if(auth()->user() && auth()->user()->isCustomer())
                 <li class="nav-item">
                     <a class="nav-link text-white" href="{{ route('customer.edit') }}">
                         Perfil
                     </a>
                 </li>
-
+                @endif
 
                 <li class="nav-item">
                     <a class="nav-link text-white" href="{{ route('about') }}">

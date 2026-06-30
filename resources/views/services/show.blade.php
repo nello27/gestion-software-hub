@@ -17,79 +17,73 @@
             </div>
         @endif
 
-            <form action="{{ route('services_request.store', ['user' => auth()->id()]) }}" method="POST">
-                @csrf {{-- Token de seguridad obligatorio en Laravel --}}
+        {{-- Modificamos el action para que maneje un usuario opcional --}}
+        <form action="{{ route('services_request.store') }}" method="POST">
+            @csrf
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Nombre completo</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Ej: Juan Pérez" 
+                    value="{{ auth()->check() ? auth()->user()->name : old('name') }}"
+                    {{ auth()->check() ? 'readonly' : '' }}> {{-- Bloquea si está logueado --}}
                 
-                <div class="mb-3">
-                    <label for="name" class="form-label">Nombre completo</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Ej: Juan Pérez" 
-                           value="{{ auth()->check() ? auth()->user()->name : old('name') }}"
-                           {{ auth()->check() ? 'readonly' : '' }}> {{-- Bloquea el campo si está logueado --}}
-                    
-                    @error('name')
-                        <div class="invalid-feedback d-block">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
+                @error('name')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
 
-                <div class="mb-3">
-                    <label for="email" class="form-label">Correo electrónico</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="nombre@ejemplo.com" 
-                           value="{{ auth()->check() ? auth()->user()->email : old('email') }}"
-                           {{ auth()->check() ? 'readonly' : '' }}> {{-- Bloquea el campo si está logueado --}}
-                    @error('email')
-                        <div class="invalid-feedback d-block">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="nombre@ejemplo.com" 
+                    value="{{ auth()->check() ? auth()->user()->email : old('email') }}"
+                    {{ auth()->check() ? 'readonly' : '' }}> {{-- Bloquea si está logueado --}}
+                @error('email')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
 
-                <div class="mb-3">
-                <label for="phone" class="form-label">Télefono</label>
-                    <input type="phone" class="form-control" id="phone" name="phone" placeholder="+57 777 777" 
-                           value="{{ auth()->user()?->customer?->phone ?? old('phone') }}">
-                    @error('phone')
-                        <div class="invalid-feedback d-block">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-                
-                <div class="mb-3">
-                    <input type="text" class="form-control" id="status" name="status" placeholder="Estado de la solicitud" value="Pendiente" hidden>
-                </div>
+            <div class="mb-3">
+                <label for="phone" class="form-label">Teléfono</label>
+                {{-- Corregimos type="phone" a type="text" o type="tel" porque "phone" no es un tipo HTML válido --}}
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="+57 777 777" 
+                    value="{{ auth()->check() ? (auth()->user()->customer?->phone ?? old('phone')) : old('phone') }}"
+                    {{ auth()->check() && auth()->user()->customer?->phone ? 'readonly' : '' }}> {{-- Bloqueado si el usuario logueado ya tiene teléfono asignado --}}
+                @error('phone')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
+            
+            {{-- El resto de tus campos (status, service_id, message y botón) se quedan igual... --}}
+            <div class="mb-3">
+                <input type="hidden" id="status" name="status" value="Pendiente">
+            </div>
 
-                <div class="mb-3">
-                    <input type="hidden" name="service_id" value="{{ $services->id }}">
-                    <strong for="service_id" class="form-label">Servicio seleccionado: {{ $services->name }}</strong>                    
-                    @error('service_id')
-                        <div class="invalid-feedback d-block">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
+            <div class="mb-3">
+                <input type="hidden" name="service_id" value="{{ $services->id }}">
+                <strong class="form-label">Servicio seleccionado: {{ $services->name }}</strong>                    
+                @error('service_id')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
 
-                @if($services->id != '13' )
-                <div class="mb-3">
-                    <strong for="price" class="form-label">Precio inicial: $USD {{ $services->price }}</strong>                    
-                </div>
-                @endif
-                <div class="mb-3">
-                    <label for="message" class="form-label">Mensaje</label>
-                    <textarea class="form-control" id="message" name="message" rows="4" placeholder="¿En qué podemos ayudarte?"> {{ old('message') }} </textarea>
+            @if($services->id != '13')
+            <div class="mb-3">
+                <strong class="form-label">Precio inicial: $USD {{ $services->price }}</strong>                    
+            </div>
+            @endif
 
-                    @error('message')
-                        <div class="invalid-feedback d-block">
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
+            <div class="mb-3">
+                <label for="message" class="form-label">Mensaje</label>
+                <textarea class="form-control" id="message" name="message" rows="4" placeholder="¿En qué podemos ayudarte?">{{ old('message') }}</textarea>
+                @error('message')
+                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
+            </div>
 
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-dark btn-lg">Enviar Mensaje</button>
-                </div>
-            </form>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-dark btn-lg">Enviar Mensaje</button>
+            </div>
+        </form>
         </div>
         <div class="card-footer text-center text-muted">
             &copy; {{ date('Y') }} - Gestión
