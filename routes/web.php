@@ -32,10 +32,13 @@ Route::get('services',[ServiceController::class,'index'])->name('services.index'
 Route::view('nosotros','about')->name('about');
 Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
      ->name('password.reset');
+Route::get('/services/{service}',[ServiceController::class,'show'])->name('services.show');     
 #Route::view('contacto','contact')->name('contact');
 #Route::get('blog',[PostController::class, 'index'])->name('posts.index');
 #Route::get('/blog/create',[PostController::class, 'create'])->name('posts.create');
 #Route::get('/blog/{post}',[PostController::class, 'show'])->name('posts.show');
+
+Route::post('services_request/{user?}', [ServiceRequestController::class, 'store'])->name('services_request.store');
 
 // 🔒 RUTAS PROTEGIDAS (Obligatorio haber iniciado sesión)
 Route::middleware(['auth'])->group(function () {
@@ -45,8 +48,9 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware([CustomerMiddleware::class])->group(function () {
         // Agrega aquí más rutas de clientes...
         
-        Route::post('services_request/{user?}', [ServiceRequestController::class, 'store'])->name('services_request.store');
-        Route::get('/services/{service}',[ServiceController::class,'show'])->name('services.show');
+        
+        Route::get('/services_request',[ServiceRequestController::class,'index'])->name('services_request.index');
+        //Route::get('/services/{service}',[ServiceController::class,'show'])->name('services.show');
         Route::get('/customer/profile',[CustomCustomerController::class,'edit'])->name('customer.edit');
         Route::patch('/customer/profile/update',[CustomCustomerController::class,'update'])->name('customer.update');
 
